@@ -1,0 +1,98 @@
+# Watch Price Comparison System Configuration
+
+scraping:
+  internationalwatches:
+    url: "https://www.internationalwatches.eu/new-arrivals"
+    max_pages: 5
+    delay: 2.0  # seconds between requests
+    timeout: 10
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+  chrono24:
+    base_url: "https://www.chrono24.com"
+    search_url: "https://www.chrono24.com/search/index.htm"
+    search_delay: 3.0
+    max_results: 50
+    use_selenium: false  # Set to true if JS rendering needed
+    timeout: 15
+
+matching:
+  min_score: 70  # 0-100, minimum match confidence
+
+  # Map InternationalWatches conditions to Chrono24 conditions
+  condition_mapping:
+    "New": ["Unworn", "New (Old stock)", "New"]
+    "Like New": ["Like new", "Very good"]
+    "Very Good": ["Very good", "Good"]
+    "Good": ["Good"]
+    "Fair": ["Fair", "Poor"]
+
+  max_year_difference: 2  # Allow ±2 years
+
+comparison:
+  base_currency: "EUR"
+  min_savings: 0  # Minimum savings to report (0 = show all)
+  min_savings_percent: 0  # Minimum savings percentage
+
+  # Price validation ranges
+  min_price: 100
+  max_price: 500000
+
+notifications:
+  email:
+    enabled: false
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    use_tls: true
+    username: ""  # Set via environment variable
+    password: ""  # Set via environment variable
+    from: "watch-alerts@example.com"
+    to:
+      - "your-email@example.com"
+    subject_prefix: "[Watch Deals]"
+    send_empty: false  # Don't send if no opportunities found
+
+  console:
+    enabled: true
+    max_results: 50
+    show_details: true
+
+  csv:
+    enabled: true
+    output_dir: "./reports"
+    filename_pattern: "watch_deals_{date}.csv"
+
+  html:
+    enabled: true
+    output_dir: "./reports"
+    filename_pattern: "watch_deals_{date}.html"
+
+storage:
+  use_database: false
+  db_path: "./data/watches.db"
+  json_output: "./data/comparisons.json"
+  keep_history_days: 30
+  archive_old_data: true
+
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  file: "./logs/watch_scraper.log"
+  rotation: "1 day"
+  retention: "30 days"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}"
+
+scheduling:
+  mode: "manual"  # manual, cron, scheduler
+  schedule: "0 9 * * *"  # Cron format: Daily at 9 AM
+
+# Proxy settings (optional)
+proxy:
+  enabled: false
+  http: ""
+  https: ""
+
+# Rate limiting
+rate_limit:
+  max_requests_per_minute: 20
+  retry_max_attempts: 3
+  retry_backoff_factor: 2.0
